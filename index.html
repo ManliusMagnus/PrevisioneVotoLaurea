@@ -408,7 +408,29 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        // Import Firebase Functions from the Secure Web SDK v12.15.0
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-analytics.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBXt2kDZD8ydWPRBSM9v5XK759Et0FjewY",
+            authDomain: "media-e-proiezione-laurea.firebaseapp.com",
+            databaseURL: "https://media-e-proiezione-laurea-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "media-e-proiezione-laurea",
+            storageBucket: "media-e-proiezione-laurea.firebasestorage.app",
+            messagingSenderId: "887459538992",
+            appId: "1:887459538992:web:701a8a3c69e232ac0a25f5",
+            measurementId: "G-NL3G9DCY8F"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getDatabase(app);
+
         let exams = [];
         let projectionChart = null;
 
@@ -433,18 +455,6 @@
 
         gradeInput.addEventListener('input', updateLaudeStatus);
         gradeInput.addEventListener('change', updateLaudeStatus);
-
-        // Load data from LocalStorage
-        function loadData() {
-            const savedExams = localStorage.getItem('notion_exams');
-            if (savedExams) {
-                try {
-                    exams = JSON.parse(savedExams);
-                } catch (e) {
-                    exams = [];
-                }
-            }
-        }
 
         // Initialize Chart.js
         function initChart() {
@@ -573,7 +583,6 @@
                 document.getElementById('weightedAverage').textContent = '-';
                 document.getElementById('degreeProjection').textContent = '-';
                 
-                // Clear chart dataset back to origin point
                 projectionChart.data.labels = ['Inizio'];
                 projectionChart.data.datasets[0].data = [0];
                 projectionChart.update();
@@ -614,13 +623,12 @@
             document.getElementById('weightedAverage').textContent = weightedAvg.toFixed(2);
             document.getElementById('degreeProjection').textContent = projection.toFixed(2);
             
-            // Set chart updates
             projectionChart.data.labels = labels;
             projectionChart.data.datasets[0].data = cumulativeData;
             projectionChart.update();
         }
 
-        // Add a new exam to the array
+        // Add a new exam to the array and sync with Firebase
         function addExam(event) {
             event.preventDefault();
             
@@ -640,7 +648,7 @@
             };
             
             exams.push(newExam);
-            saveAndRefresh();
+            saveToFirebase();
             
             // Clear fields
             nameInput.value = '';
@@ -651,26 +659,40 @@
             nameInput.focus();
         }
 
-        // Delete exam by array index
+        // Delete exam by array index and sync with Firebase
         function deleteExam(index) {
             exams.splice(index, 1);
-            saveAndRefresh();
+            saveToFirebase();
         }
 
-        // Syncs local storage with the state and triggers DOM rerender
-        function saveAndRefresh() {
-            localStorage.setItem('notion_exams', JSON.stringify(exams));
-            renderExams();
-            updateStatsAndChart();
+        // Replaces localStorage writing with Realtime Database write
+        function saveToFirebase() {
+            set(ref(db, "datiEsame"), { data: exams })
+                .catch(error => console.error("Errore nel salvataggio su Firebase:", error));
         }
+
+        // Subscribes to real-time database changes
+        function setupRealtimeDatabase() {
+            const dbRef = ref(db, "datiEsame");
+            onValue(dbRef, (snapshot) => {
+                const val = snapshot.val();
+                exams = (val && val.data) ? val.data : [];
+                renderExams();
+                updateStatsAndChart();
+            }, (error) => {
+                console.error("Errore nella lettura da Firebase:", error);
+            });
+        }
+
+        // Expose functions globally to handle inline HTML form and button clicks
+        window.addExam = addExam;
+        window.deleteExam = deleteExam;
 
         // Initialization lifecycle
         window.addEventListener('DOMContentLoaded', () => {
-            loadData();
             initChart();
             updateLaudeStatus();
-            renderExams();
-            updateStatsAndChart();
+            setupRealtimeDatabase();
         });
     </script>
 </body>
