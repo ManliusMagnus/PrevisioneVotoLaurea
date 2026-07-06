@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Avanzato Media e Proiezione Laurea</title>
+    <!-- Chart.js Secure CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --card-bg: #121212;
+            --border-color: #222222;
+            --input-bg: #1a1a1a;
+            --text-main: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent-cyan: #00F0FF;
+            --accent-cyan-hover: #00d8e6;
+            --danger-color: #ff4d4d;
+            --danger-hover: #ff3333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .widget-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        header h1 span {
+            color: var(--accent-cyan);
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 850px) {
+            .layout-grid {
+                grid-template-columns: 1fr 1.2fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            margin-top: 4px;
+            transition: opacity 0.2s;
+        }
+
+        .checkbox-container input {
+            display: none;
+        }
+
+        .custom-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: inline-block;
+            position: relative;
+            background-color: var(--input-bg);
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-container input:checked + .custom-checkbox {
+            background-color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+
+        .checkbox-container input:checked + .custom-checkbox::after {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 2px;
+            width: 5px;
+            height: 9px;
+            border: solid #000000;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .btn-cyan {
+            background-color: var(--accent-cyan);
+            color: #000000;
+            border: none;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            text-align: center;
+        }
+
+        .btn-cyan:hover {
+            background-color: var(--accent-cyan-hover);
+        }
+
+        .btn-cyan:active {
+            transform: scale(0.98);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat-box {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-value.highlight {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            background-color: #000000;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .table-container {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--input-bg);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #161616;
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background-color 0.2s, color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .btn-delete:hover {
+            background-color: rgba(255, 77, 77, 0.15);
+            color: var(--danger-hover);
+        }
+
+        .table-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+
+        .no-data {
+            color: var(--text-secondary);
+            font-style: italic;
+            text-align: center;
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="widget-wrapper">
+        <header>
+            <h1>Media & Proiezione <span>Laurea</span></h1>
+        </header>
+        
+        <div class="layout-grid">
+            <!-- Left Column: Input Form & Stats -->
+            <div class="col-left" style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Form Card -->
+                <div class="card">
+                    <div class="card-title">Nuovo Esame</div>
+                    <form id="examForm" onsubmit="addExam(event)">
+                        <div class="form-group">
+                            <label for="examName">Nome Esame</label>
+                            <input type="text" id="examName" placeholder="Analisi Matematica" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="grade">Voto (18 - 30)</label>
+                                <input type="number" id="grade" min="18" max="30" placeholder="30" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cfu">CFU</label>
+                                <input type="number" id="cfu" min="1" max="18" placeholder="6" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-container" id="laude-container">
+                                <input type="checkbox" id="laude" disabled>
+                                <span class="custom-checkbox"></span>
+                                <span style="font-size: 13px; color: var(--text-main);">Lode (Conta come 31)</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-cyan">Aggiungi Esame</button>
+                    </form>
+                </div>
+                
+                <!-- Stats Card -->
+                <div class="card">
+                    <div class="card-title">Statistiche in Tempo Reale</div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-label">Media Arit.</div>
+                            <div class="stat-value" id="arithmeticAverage">-</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Media Pond.</div>
+                            <div class="stat-value highlight" id="weightedAverage">-</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Proiezione</div>
+                            <div class="stat-value highlight" id="degreeProjection">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column: Chart & Exam List -->
+            <div class="col-right" style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Chart Card -->
+                <div class="card">
+                    <div class="card-title">Andamento Proiezione</div>
+                    <div class="chart-container">
+                        <canvas id="projectionChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- List Card -->
+                <div class="card">
+                    <div class="card-title">Lista Esami</div>
+                    <div class="table-container">
+                        <table>
+                           <thead>
+                               <tr>
+                                   <th>Esame</th>
+                                   <th style="width: 80px; text-align: center;">Voto</th>
+                                   <th style="width: 80px; text-align: center;">CFU</th>
+                                   <th style="width: 60px; text-align: center;">Elimina</th>
+                               </tr>
+                           </thead>
+                           <tbody id="examsTableBody">
+                               <!-- Dynamic Rows -->
+                           </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let exams = [];
+        let projectionChart = null;
+
+        const gradeInput = document.getElementById('grade');
+        const laudeCheckbox = document.getElementById('laude');
+        const laudeContainer = document.getElementById('laude-container');
+
+        // Handles active status of Lode checkbox (only selectable if Grade is 30)
+        function updateLaudeStatus() {
+            const val = parseInt(gradeInput.value);
+            if (val === 30) {
+                laudeCheckbox.disabled = false;
+                laudeContainer.style.opacity = '1';
+                laudeContainer.style.cursor = 'pointer';
+            } else {
+                laudeCheckbox.checked = false;
+                laudeCheckbox.disabled = true;
+                laudeContainer.style.opacity = '0.4';
+                laudeContainer.style.cursor = 'not-allowed';
+            }
+        }
+
+        gradeInput.addEventListener('input', updateLaudeStatus);
+        gradeInput.addEventListener('change', updateLaudeStatus);
+
+        // Load data from LocalStorage
+        function loadData() {
+            const savedExams = localStorage.getItem('notion_exams');
+            if (savedExams) {
+                try {
+                    exams = JSON.parse(savedExams);
+                } catch (e) {
+                    exams = [];
+                }
+            }
+        }
+
+        // Initialize Chart.js
+        function initChart() {
+            const ctx = document.getElementById('projectionChart').getContext('2d');
+            
+            const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+            gradient.addColorStop(0, 'rgba(0, 240, 255, 0.25)');
+            gradient.addColorStop(1, 'rgba(0, 240, 255, 0.0)');
+
+            const chartConfig = {
+                type: 'line',
+                data: {
+                    labels: ['Inizio'],
+                    datasets: [{
+                        label: 'Proiezione Voto',
+                        data: [0],
+                        borderColor: '#00F0FF',
+                        borderWidth: 3,
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.2,
+                        pointBackgroundColor: '#00F0FF',
+                        pointBorderColor: '#000000',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointHoverBackgroundColor: '#ffffff',
+                        pointHoverBorderColor: '#00F0FF',
+                        pointHoverBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#121212',
+                            titleColor: '#ffffff',
+                            bodyColor: '#00F0FF',
+                            borderColor: '#222222',
+                            borderWidth: 1,
+                            padding: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Proiezione: ${context.parsed.y}/110`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: '#161616',
+                                borderColor: '#222222'
+                            },
+                            ticks: {
+                                color: '#a0a0a0',
+                                font: {
+                                    size: 10
+                                },
+                                callback: function(value, index) {
+                                    const label = this.getLabelForValue(value);
+                                    if (typeof label === 'string' && label.length > 12) {
+                                        return label.substring(0, 10) + '...';
+                                    }
+                                    return label;
+                                }
+                            }
+                        },
+                        y: {
+                            min: 0,
+                            suggestedMax: 110,
+                            grid: {
+                                color: '#161616',
+                                borderColor: '#222222'
+                            },
+                            ticks: {
+                                color: '#a0a0a0',
+                                stepSize: 20,
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            projectionChart = new Chart(ctx, chartConfig);
+        }
+
+        // Render exam list inside the table
+        function renderExams() {
+            const tableBody = document.getElementById('examsTableBody');
+            tableBody.innerHTML = '';
+            
+            if (exams.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="no-data">Nessun esame inserito.</td></tr>`;
+                return;
+            }
+            
+            exams.forEach((exam, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${exam.name}</td>
+                    <td style="text-align: center; font-weight: 600;">${exam.grade}${exam.laude ? 'L' : ''}</td>
+                    <td style="text-align: center;">${exam.cfu}</td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" onclick="deleteExam(${index})" title="Elimina">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Recalculates all averages, projections, and updates the dynamic chart
+        function updateStatsAndChart() {
+            if (exams.length === 0) {
+                document.getElementById('arithmeticAverage').textContent = '-';
+                document.getElementById('weightedAverage').textContent = '-';
+                document.getElementById('degreeProjection').textContent = '-';
+                
+                // Clear chart dataset back to origin point
+                projectionChart.data.labels = ['Inizio'];
+                projectionChart.data.datasets[0].data = [0];
+                projectionChart.update();
+                return;
+            }
+            
+            let totalGrades = 0;
+            let totalCfu = 0;
+            let weightedSum = 0;
+            
+            let cumulativeData = [0];
+            let labels = ['Inizio'];
+            
+            let runningSum = 0;
+            let runningCfu = 0;
+            
+            exams.forEach((exam) => {
+                const gradeVal = exam.laude ? 31 : exam.grade;
+                totalGrades += gradeVal;
+                weightedSum += gradeVal * exam.cfu;
+                totalCfu += exam.cfu;
+                
+                runningSum += gradeVal * exam.cfu;
+                runningCfu += exam.cfu;
+                
+                const cumulativeAvg = runningSum / runningCfu;
+                const cumulativeProj = (cumulativeAvg * 110) / 30;
+                
+                cumulativeData.push(Number(cumulativeProj.toFixed(2)));
+                labels.push(exam.name);
+            });
+            
+            const arithmeticAvg = totalGrades / exams.length;
+            const weightedAvg = weightedSum / totalCfu;
+            const projection = (weightedAvg * 110) / 30;
+            
+            document.getElementById('arithmeticAverage').textContent = arithmeticAvg.toFixed(2);
+            document.getElementById('weightedAverage').textContent = weightedAvg.toFixed(2);
+            document.getElementById('degreeProjection').textContent = projection.toFixed(2);
+            
+            // Set chart updates
+            projectionChart.data.labels = labels;
+            projectionChart.data.datasets[0].data = cumulativeData;
+            projectionChart.update();
+        }
+
+        // Add a new exam to the array
+        function addExam(event) {
+            event.preventDefault();
+            
+            const nameInput = document.getElementById('examName');
+            const gradeVal = parseInt(gradeInput.value);
+            const cfuVal = parseInt(document.getElementById('cfu').value);
+            const isLaude = laudeCheckbox.checked;
+            
+            if (!nameInput.value.trim() || isNaN(gradeVal) || isNaN(cfuVal)) return;
+            
+            const newExam = {
+                id: Date.now(),
+                name: nameInput.value.trim(),
+                grade: gradeVal,
+                cfu: cfuVal,
+                laude: isLaude && gradeVal === 30
+            };
+            
+            exams.push(newExam);
+            saveAndRefresh();
+            
+            // Clear fields
+            nameInput.value = '';
+            gradeInput.value = '';
+            document.getElementById('cfu').value = '';
+            laudeCheckbox.checked = false;
+            updateLaudeStatus();
+            nameInput.focus();
+        }
+
+        // Delete exam by array index
+        function deleteExam(index) {
+            exams.splice(index, 1);
+            saveAndRefresh();
+        }
+
+        // Syncs local storage with the state and triggers DOM rerender
+        function saveAndRefresh() {
+            localStorage.setItem('notion_exams', JSON.stringify(exams));
+            renderExams();
+            updateStatsAndChart();
+        }
+
+        // Initialization lifecycle
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            initChart();
+            updateLaudeStatus();
+            renderExams();
+            updateStatsAndChart();
+        });
+    </script>
+</body>
+</html>
